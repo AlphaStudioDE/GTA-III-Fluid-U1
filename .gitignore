@@ -1,0 +1,8 @@
+output/
+runtime/
+sysroot/
+game/
+three/
+__pycache__/
+*.zip
+*.so*

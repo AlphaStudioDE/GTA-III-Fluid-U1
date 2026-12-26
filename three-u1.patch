@@ -1,0 +1,119 @@
+diff --git a/src/core/CdStreamPosix.cpp b/src/core/CdStreamPosix.cpp
+index 508378f..3a5881b 100644
+--- a/src/core/CdStreamPosix.cpp
++++ b/src/core/CdStreamPosix.cpp
+@@ -220,7 +220,7 @@ CdStreamInit(int32 numChannels)
+ 		return;
+ 	}
+ #ifdef __linux__
+-	_gdwCdStreamFlags = O_RDONLY | O_NOATIME;
++	_gdwCdStreamFlags = O_RDONLY;
+ #else
+ 	_gdwCdStreamFlags = O_RDONLY;
+ #endif
+diff --git a/src/core/Streaming.cpp b/src/core/Streaming.cpp
+index 9ac2209..a431c6b 100644
+--- a/src/core/Streaming.cpp
++++ b/src/core/Streaming.cpp
+@@ -263,7 +263,7 @@ CStreaming::Init2(void)
+ void
+ CStreaming::Init(void)
+ {
+-#ifdef USE_TXD_CDIMAGE
++#if 0 // Fluid U1: read textures from original image, keep USB read-only
+ 	int txdHandle = CFileMgr::OpenFile("MODELS\\TXD.IMG", "r");
+ 	if (txdHandle)
+ 		CFileMgr::CloseFile(txdHandle);
+diff --git a/src/core/main.cpp b/src/core/main.cpp
+index b7ff4ce..ad94872 100644
+--- a/src/core/main.cpp
++++ b/src/core/main.cpp
+@@ -1761,6 +1761,7 @@ Idle(void *arg)
+ 		tbStartTimer(0, "CGame::Process");
+ 		CGame::Process();
+ 		tbEndTimer("CGame::Process");
++        if(getenv("U1_TEST_START") && FindPlayerPed()) { static unsigned mark; if((mark++ % 60)==0){ CVector p=FindPlayerCoors(); fprintf(stderr,"U1 world cut=%d pause=%d x=%.2f y=%.2f z=%.2f\n",int(CCutsceneMgr::IsCutsceneProcessing()),int(CTimer::GetIsPaused()),p.x,p.y,p.z); }}
+ 		POP_MEMID();
+ 
+ 		tbStartTimer(0, "DMAudio.Service");
+@@ -1809,6 +1810,7 @@ Idle(void *arg)
+ 	if(!CTimer::GetIsPaused() && CReplay::ShouldStandardCameraBeProcessed())
+ 		TheCamera.Process();
+ 	tbEndTimer("CGame::Process");
++        if(getenv("U1_TEST_START") && FindPlayerPed()) { static unsigned mark; if((mark++ % 60)==0){ CVector p=FindPlayerCoors(); fprintf(stderr,"U1 world cut=%d pause=%d x=%.2f y=%.2f z=%.2f\n",int(CCutsceneMgr::IsCutsceneProcessing()),int(CTimer::GetIsPaused()),p.x,p.y,p.z); }}
+ 	POP_MEMID();
+ 
+ #endif
+diff --git a/src/extras/trail.cpp b/src/extras/trail.cpp
+index 556ddf0..54fb6ab 100644
+--- a/src/extras/trail.cpp
++++ b/src/extras/trail.cpp
+@@ -146,9 +146,7 @@ CTrail::InitOnce(void)
+ rw::Texture*
+ CTrail::CreateBuffer(int32 width, int32 height)
+ {
+-	rw::Raster *raster = rw::Raster::create(width, height, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C16161616);
+-	if(raster == nil)
+-		raster = rw::Raster::create(width, height, 0, rw::Raster::CAMERATEXTURE);
++    rw::Raster *raster = rw::Raster::create(width, height, 0, rw::Raster::CAMERATEXTURE); // U1 Mali uses the 8-bit path
+ 	if(raster == nil)
+ 		return nil;
+ 	rw::Texture *buffer = rw::Texture::create(raster);
+diff --git a/src/skel/glfw/glfw.cpp b/src/skel/glfw/glfw.cpp
+index 7d4ba91..7d10b33 100644
+--- a/src/skel/glfw/glfw.cpp
++++ b/src/skel/glfw/glfw.cpp
+@@ -816,8 +816,8 @@ psSelectDevice()
+ 			int h = GetDeviceCaps(hDevice, VERTRES);
+ 			int d = GetDeviceCaps(hDevice, BITSPIXEL);
+ #else
+-			const int w = 640;
+-			const int h = 480;
++			const int w = 480;
++			const int h = 320;
+ 			const int d = 16;
+ #endif
+ 			while ( !modeFound && GcurSelVM < RwEngineGetNumVideoModes() )
+@@ -837,7 +837,7 @@ psSelectDevice()
+ #ifdef DEFAULT_NATIVE_RESOLUTION
+ 				GcurSelVM = 1;
+ #else
+-				printf("WARNING: Cannot find 640x480 video mode, selecting device cancelled\n");
++				printf("WARNING: Cannot find 480x320 video mode, selecting device cancelled\n");
+ 				return FALSE;
+ #endif
+ 			}
+@@ -2170,7 +2170,7 @@ main(int argc, char *argv[])
+ 				{
+ 					case GS_START_UP:
+ 					{
+-						gGameState = CIntroMovie::FirstState();
++						gGameState = GS_INIT_ONCE;
+ 						break;
+ 					}
+ 
+@@ -2202,7 +2202,7 @@ main(int argc, char *argv[])
+ #ifdef PS2_MENU
+ 						gGameState = GS_INIT_PLAYING_GAME;
+ #else
+-						gGameState = GS_INIT_FRONTEND;
++						gGameState = getenv("U1_TEST_START") ? GS_INIT_PLAYING_GAME : GS_INIT_FRONTEND;
+ 						TRACE("gGameState = GS_INIT_FRONTEND;");
+ #endif
+ 						break;
+@@ -2254,6 +2254,7 @@ main(int argc, char *argv[])
+ 							FrontEndMenuManager.m_bGameNotLoaded = false;
+ 							gGameState = GS_PLAYING_GAME;
+ 							TRACE("gGameState = GS_PLAYING_GAME;");
++                         fprintf(stderr,"U1 playing\n");
+ 						}
+ 						break;
+ 					}
+@@ -2290,6 +2291,7 @@ main(int argc, char *argv[])
+ #endif
+ 						gGameState = GS_PLAYING_GAME;
+ 						TRACE("gGameState = GS_PLAYING_GAME;");
++                         fprintf(stderr,"U1 playing\n");
+ 						break;
+ 					}
+ 					
