@@ -1,19 +1,22 @@
 # GTA III · FluidU1
 
+> **FluidU1 1.3.8 · Compatibility check**  
+> The R5 manifest in this repository matches the 1.3.8 profile. Use the classic game data and a matching ARM64 engine. The R4 download below is a separate kit. This check covers the manifest only. Earlier gameplay results were measured on previous builds. We have not run this package on a printer with 1.3.8 yet.
+
 Liberty City on a 3D printer. We got the game running on the U1’s own Mali-G52 and moved through the opening scene using a virtual controller.
 
 **27.85 FPS** on the built-in 480 × 320 display · **290 MiB** peak sampled game memory · **ARM64** · **Mali-G52**
 
 [FluidU1](https://github.com/jarczakpawel/fluid-u1) · [Previous R4 kit](https://github.com/AlphaStudioDE/GTA-III-Fluid-U1/releases/tag/v0.1.0-lab) · [USB manifest](fluid-game.json)
 
-> **Hardware tested · FluidU1 Games integration in development**
+> **Earlier hardware tests · R5 developer kit**
 > We launched GTA III on a physical Snapmaker U1 with the shared portable adapter. The public kit contains the launcher, patches and packaging tools. You still need a compatible ARM64 engine, the original game data and a FluidU1 build with the adapter and the matching `gta3` profile. Stock FluidU1 1.0.17 lacks this integration.
 
 **[Previous R4 developer kit · v0.1.0-lab](https://github.com/AlphaStudioDE/GTA-III-Fluid-U1/releases/download/v0.1.0-lab/GTA-III-Fluid-U1-developer-kit-r4.zip)** · [Verify the download and check compatibility](LAUNCH-CHECK.md)
 
 ## R5 · Display and audio
 
-This branch targets the FluidU1 Games R5 profile in the upcoming FluidU1 1.1.0 release. The adapter corrects the vertical orientation on the built-in panel. The game opens at the main menu and waits for you to start.
+This branch targets the FluidU1 Games R5 profile in FluidU1 1.3.8. The adapter corrects the vertical orientation on the built-in panel. The game opens at the main menu and waits for you to start.
 
 Choose the speaker and volume in **FluidU1 Audio** before launching. Auto skips the DualSense audio interface and USB video adapters. An explicit selection takes priority. If the selected device is disconnected or the service is unavailable, the game starts silently. Relaunch the game to apply changes.
 
